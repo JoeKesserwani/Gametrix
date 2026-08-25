@@ -84,7 +84,7 @@
     const thumb = card.querySelector('.card-thumb');
     if (thumb) {
       thumb.style.background =
-        `linear-gradient(135deg, ${color}33 0%, #0d0d1a 100%)`;
+        `linear-gradient(135deg, black, #000000 100%)`;
     }
   });
 
