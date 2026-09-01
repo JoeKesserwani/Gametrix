@@ -7,17 +7,22 @@ const flappyCanvas = document.getElementById("flappyCanvas");
 const ctx = flappyCanvas.getContext("2d");
 let birdY = flappyCanvas.height / 2;
 let birdVelocity = 0;
-const gravity = 0.5;
+const gravity = 0.6;
 const jumpStrength = -10;
-const pipeWidth = 50;
-const pipeGap = 150;
-const pipeSpeed = 2;
+const pipeWidth = 100;
+const pipeGap = 200;
+const pipeSpeed = 3;
 const pipeHitboxInset = 6;
 function randomPipeY() {
   return Math.random() * (flappyCanvas.height - pipeGap - 100) + 50;
 }
+
+function createPipe(x = flappyCanvas.width) {
+  return { x, y: randomPipeY(), scored: false };
+}
+
 document.getElementById("highscore").textContent = highscore;
-let pipes = [{ x: flappyCanvas.width, y: randomPipeY() }];
+let pipes = [createPipe(flappyCanvas.width)];
 const bgImage = new Image();
 bgImage.src = 'Flappy-Assets/background.png'; 
 const flappyImage = new Image();
@@ -35,11 +40,12 @@ function startGame() {
     document.getElementById("Main-Menu").classList.add("hidden");
     document.getElementById("score").textContent = score;
     document.getElementById("highscore").textContent = highscore;
+    document.getElementById("ingame-score").textContent = score;
     gameloop();
 }
 
 let xOffset = 0;
-const speed = 2; 
+const speed = 5; 
 ctx.imageSmoothingEnabled = true;
 
 
@@ -56,19 +62,25 @@ function animate() {
     ctx.drawImage(bgImage, xOffset, 0, scaledWidth, flappyCanvas.height);
     ctx.drawImage(bgImage, xOffset + scaledWidth, 0, scaledWidth, flappyCanvas.height);
     if (flappyImage.complete && flappyImage.naturalWidth) {
-      ctx.drawImage(flappyImage, 50, birdY, 25, 25);
+      ctx.drawImage(flappyImage, 50, birdY, 50, 50);
     }
 
-    pipes[0].x -= pipeSpeed;
+    const rightmostPipe = pipes[pipes.length - 1];
+    if (rightmostPipe.x <= flappyCanvas.width - pipeWidth) {
+      pipes.push(createPipe(rightmostPipe.x + pipeWidth + 200));
+    }
+
+    pipes.forEach((pipe) => {
+      pipe.x -= pipeSpeed;
+    });
+
+    pipes = pipes.filter((pipe) => pipe.x + pipeWidth > -10);
+
     if (pipeImageBottom.complete && pipeImageBottom.naturalWidth && pipeImageTop.complete && pipeImageTop.naturalWidth) {
-      ctx.drawImage(pipeImageBottom, pipes[0].x, pipes[0].y + pipeGap, pipeWidth, flappyCanvas.height - pipes[0].y - pipeGap);
-      ctx.drawImage(pipeImageTop, pipes[0].x, 0, pipeWidth, pipes[0].y);
-    }
-
-    if  (pipes[0].x <= -pipeWidth) {
-      pipes[0].x = flappyCanvas.width;
-      pipes[0].y = randomPipeY();
-      pipes[0].scored = false;
+      pipes.forEach((pipe) => {
+        ctx.drawImage(pipeImageBottom, pipe.x, pipe.y + pipeGap, pipeWidth, flappyCanvas.height - pipe.y - pipeGap);
+        ctx.drawImage(pipeImageTop, pipe.x, 0, pipeWidth, pipe.y);
+      });
     }
   }
   requestAnimationFrame(animate);
@@ -85,27 +97,30 @@ function gameloop() {
     birdY += birdVelocity;
 
     const birdX = 50;
-    const birdSize = 25;
+    const birdSize = 45;
 
     if (birdY + birdSize >= flappyCanvas.height || birdY <= 0) {
       gameOver();
       return;
     }
 
-    const pipeHitboxX = pipes[0].x + pipeHitboxInset;
-    const pipeHitboxWidth = pipeWidth - pipeHitboxInset * 2;
-    const pipeOverlapsBird = pipeHitboxX < birdX + birdSize && pipeHitboxX + pipeHitboxWidth > birdX;
-    const birdMissesGap = birdY < pipes[0].y || birdY + birdSize > pipes[0].y + pipeGap;
+    for (const pipe of pipes) {
+      const pipeHitboxX = pipe.x + pipeHitboxInset;
+      const pipeHitboxWidth = pipeWidth - pipeHitboxInset * 2;
+      const pipeOverlapsBird = pipeHitboxX < birdX + birdSize && pipeHitboxX + pipeHitboxWidth > birdX;
+      const birdMissesGap = birdY < pipe.y || birdY + birdSize > pipe.y + pipeGap;
 
-    if (pipeOverlapsBird && birdMissesGap) {
-      gameOver();
-      return;
-    }
+      if (pipeOverlapsBird && birdMissesGap) {
+        gameOver();
+        return;
+      }
 
-    if (pipes[0].x + pipeWidth < 50 && !pipes[0].scored) {
-      score++;
-      coins++;
-      pipes[0].scored = true;
+      if (pipe.x + pipeWidth < 50 && !pipe.scored) {
+        score++;
+        coins++;
+        document.getElementById("ingame-score").textContent = score;
+        pipe.scored = true;
+      }
     }
   }
   requestAnimationFrame(gameloop);
@@ -129,8 +144,7 @@ function gameOver() {
     birdY = flappyCanvas.height / 2;
     birdVelocity = 0;
     score = 0;
-    pipes = [{ x: flappyCanvas.width, y: randomPipeY() }];
-    
+    pipes = [createPipe(flappyCanvas.width)];
   }
 }
 addEventListener("keydown", (event) => {

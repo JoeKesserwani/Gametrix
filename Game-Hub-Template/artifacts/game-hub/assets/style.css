@@ -483,7 +483,7 @@ ul { list-style: none; }
 
 
 /* ─── 10. GAME PAGE LAYOUT ──────────────────────────────────── */
-/* (used by /games//index.html) */
+
 
 .game-page-header {
   display: flex;
@@ -507,7 +507,7 @@ ul { list-style: none; }
 }
 
 .game-wrapper {
-  min-height: calc(100dvh - 60px);
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
