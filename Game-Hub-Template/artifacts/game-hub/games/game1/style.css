@@ -1,4 +1,7 @@
-
+html, body{
+  overflow-y: hidden;
+  height: 100%;
+}
 :root {
   --color-accent:      #7c3aed;
   --color-accent-glow: #7c3aed44;
