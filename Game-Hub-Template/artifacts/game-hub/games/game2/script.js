@@ -92,9 +92,8 @@ function resetGame() {
 
 function placeLetters() {
     letters.forEach((letter,index) => {
-        if (randomGame && index >=26){
-            return;
-        }
+        if (randomGame && index >=26) return;
+        
         const button = document.createElement("button");
         button.textContent = letter;
         button.className = "letters";
