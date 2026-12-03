@@ -17,7 +17,8 @@ let directionLocked = false;
 let score = 0;
 let partEaten = 0;
 let lost=false
-let highScore = 0;
+let highScore = localStorage.getItem("snakeHighscore") ;
+document.getElementById('high-score').innerText = ` ${highScore}`
 const foodImage = new Image();
 foodImage.onload = redraw;
 foodImage.src = 'Snakeimages/apple1.png';
@@ -318,6 +319,7 @@ function updateScore() {
 function updateHighScore() {
   if (score > highScore) {
     highScore = score;
+    localStorage.setItem("snakeHighscore", highScore);
   }
   document.getElementById('high-score').innerText = ` ${highScore}`;
 }

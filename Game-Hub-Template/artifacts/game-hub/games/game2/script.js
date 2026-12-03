@@ -24,7 +24,7 @@ const lettersContainer = document.getElementById("LettersContainer");
 let lettersGuessed = "";
 let randomGame=false
 lettersContainer.style.display = 'none';
-placeLetters();
+
 
 function generateRandomWord() {
     const randomIndex = Math.floor(Math.random() * randomWords.length);
@@ -34,8 +34,11 @@ function generateRandomWord() {
     startGame();
 }
 function startGame() {
+  
   if (!gameStarted) {
     gameStarted = true;
+
+    
     if (!randomGame) {
         word = document.getElementById("WordInput").value.trim().toUpperCase();
     }
@@ -44,7 +47,7 @@ function startGame() {
       gameStarted = false;
       return;
     }
-
+    placeLetters();
     /*if (![...word].every(letter => letters.includes(letter))) {
       alert("Please enter a valid word containing only letters A-Z.");
       console.log("Invalid word entered:", word);
@@ -88,6 +91,7 @@ function resetGame() {
 
     lettersContainer.style.display = 'none';
     wordDiv.innerHTML = "";
+    DeleteLetters();
 }
 
 function placeLetters() {
@@ -150,4 +154,9 @@ function placeLetters() {
           }
         })  
     })
+}
+function DeleteLetters() {
+    while (lettersContainer.firstChild) {
+        lettersContainer.removeChild(lettersContainer.firstChild);
+    }
 }
